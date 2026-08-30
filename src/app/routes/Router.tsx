@@ -1,14 +1,15 @@
-import { ReactNode } from "react";
+import { lazy, ReactNode, Suspense } from "react";
 import { Product } from "@/features/products/types/product";
-import { HomePage } from "@/features/home/components/HomePage";
-import { CatalogPage } from "@/features/catalog/components/CatalogPage";
-import { ProductDetailPage } from "@/features/products/components/ProductDetailPage";
-import { CartPage } from "@/features/cart/components/CartPage";
 import { CartItem } from "@/features/cart/types/cart";
-import { EstablishmentsPage } from "@/features/establishments/components/EstablishmentsPage";
-import { AboutPage } from "@/features/institutional/components/AboutPage";
-import { ContactPage } from "@/features/institutional/components/ContactPage";
 import { Link } from "./Link";
+
+const HomePage = lazy(() => import("@/features/home/components/HomePage").then((module) => ({ default: module.HomePage })));
+const CatalogPage = lazy(() => import("@/features/catalog/components/CatalogPage").then((module) => ({ default: module.CatalogPage })));
+const ProductDetailPage = lazy(() => import("@/features/products/components/ProductDetailPage").then((module) => ({ default: module.ProductDetailPage })));
+const CartPage = lazy(() => import("@/features/cart/components/CartPage").then((module) => ({ default: module.CartPage })));
+const EstablishmentsPage = lazy(() => import("@/features/establishments/components/EstablishmentsPage").then((module) => ({ default: module.EstablishmentsPage })));
+const AboutPage = lazy(() => import("@/features/institutional/components/AboutPage").then((module) => ({ default: module.AboutPage })));
+const ContactPage = lazy(() => import("@/features/institutional/components/ContactPage").then((module) => ({ default: module.ContactPage })));
 
 interface AppRouterProps {
   pathname: string;
@@ -53,5 +54,15 @@ export function AppRouter({ pathname, cart, setCart, onAddToCart }: AppRouterPro
     );
   }
 
-  return <>{pageContent}</>;
+  return (
+    <Suspense
+      fallback={
+        <main className="page-main route-loading" aria-label="Carregando página">
+          <div className="shell"><span /></div>
+        </main>
+      }
+    >
+      {pageContent}
+    </Suspense>
+  );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ChevronRight, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, Search, ShoppingBag, SlidersHorizontal } from "lucide-react";
 import { Link } from "@/app/routes/Link";
 import {
   Drawer,
@@ -43,10 +43,13 @@ export function CatalogPage({ pathname, onAdd }: CatalogPageProps) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("destaques");
   const [loading, setLoading] = useState(true);
+  const [orderIntent, setOrderIntent] = useState(false);
   const offersOnly = pathname === "/ofertas";
 
   useEffect(() => {
-    setQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    const params = new URLSearchParams(window.location.search);
+    setQuery(params.get("q") ?? "");
+    setOrderIntent(params.get("intent") === "whatsapp");
     setFilters((current) => ({
       ...current,
       category: pathname.startsWith("/categoria/") ? pathname.split("/")[2] : "todos",
@@ -105,6 +108,32 @@ export function CatalogPage({ pathname, onAdd }: CatalogPageProps) {
             </Select>
           </div>
         </div>
+
+        {orderIntent && (
+          <div className="order-guidance" role="status">
+            <ShoppingBag aria-hidden="true" />
+            <div>
+              <strong>Monte seu pedido antes de abrir o WhatsApp.</strong>
+              <span>Selecione seus produtos primeiro para continuar o pedido pelo WhatsApp.</span>
+            </div>
+          </div>
+        )}
+
+        <nav className="catalog-category-nav" aria-label="Categorias de produtos">
+          <Link className={initialCategory === "todos" && !offersOnly ? "active" : ""} href="/produtos">
+            Todos
+          </Link>
+          {Object.entries(categoryNames).map(([slug, label]) => (
+            <Link
+              className={initialCategory === slug ? "active" : ""}
+              href={`/categoria/${slug}`}
+              key={slug}
+            >
+              {label}
+            </Link>
+          ))}
+          <Link className={offersOnly ? "active" : ""} href="/ofertas">Ofertas</Link>
+        </nav>
 
         <div className="catalog-layout">
           <aside className="desktop-filters">

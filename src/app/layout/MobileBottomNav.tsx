@@ -1,7 +1,5 @@
 import { Beef, Home, PackageCheck, Percent, ShoppingBag } from "lucide-react";
 import { Link } from "@/app/routes/Link";
-import { CONTACT_INFO } from "@/shared/constants/navigation";
-import { whatsapp } from "@/shared/utils/whatsapp";
 
 interface MobileBottomNavProps {
   cartCount: number;
@@ -22,17 +20,10 @@ export function MobileBottomNav({ cartCount }: MobileBottomNavProps) {
         <Percent />
         <span>Ofertas</span>
       </Link>
-      <a
-        href={whatsapp(
-          CONTACT_INFO.whatsappOrdersRaw,
-          "Olá! Gostaria de atendimento da ALFFREDO."
-        )}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <Link href="/produtos?intent=whatsapp">
         <PackageCheck />
-        <span>Pedidos</span>
-      </a>
+        <span>Pedir</span>
+      </Link>
       <Link href="/carrinho" className="bottom-cart">
         <ShoppingBag />
         <span>Carrinho</span>

@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { Heart } from "lucide-react";
-import { toast } from "sonner";
+import { useEffect, useState } from "react";
+import { Check, ShoppingBag } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "@/app/routes/Link";
 import { money } from "@/shared/utils/formatters";
 import { categoryNames } from "@/features/catalog/data/categories";
@@ -15,22 +15,34 @@ interface ProductCardProps {
 
 export function ProductCard({ product, onAdd }: ProductCardProps) {
   const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!added) return;
+    const timer = window.setTimeout(() => setAdded(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, [added]);
+
+  const addProduct = () => {
+    onAdd(product, product.weight, quantity);
+    setAdded(true);
+  };
 
   return (
-    <article className="product-card">
+    <motion.article
+      className="product-card"
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+    >
       <Link href={`/produto/${product.slug}`}>
         <ProductPhoto product={product} />
       </Link>
-      <button
-        className="favorite"
-        type="button"
-        aria-label={`Favoritar ${product.name}`}
-        onClick={() => toast("Favoritos estarão disponíveis em uma próxima etapa.")}
-      >
-        <Heart size={19} />
-      </button>
       <div className="product-card__body">
-        <p className="product-category">{categoryNames[product.category] ?? product.category}</p>
+        <div className="product-card__meta">
+          <p className="product-category">{categoryNames[product.category] ?? product.category}</p>
+          <span className="stock-status">Disponível</span>
+        </div>
         <Link href={`/produto/${product.slug}`}>
           <h3>{product.name}</h3>
         </Link>
@@ -49,16 +61,19 @@ export function ProductCard({ product, onAdd }: ProductCardProps) {
         </div>
         <div className="card-actions">
           <Quantity value={quantity} onChange={setQuantity} />
-          <button
+          <motion.button
             className="button button--wine"
             type="button"
-            onClick={() => onAdd(product, product.weight, quantity)}
+            onClick={addProduct}
+            whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+            aria-live="polite"
           >
-            Adicionar
-          </button>
+            {added ? <Check size={17} /> : <ShoppingBag size={17} />}
+            {added ? "Adicionado" : "Adicionar"}
+          </motion.button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
 

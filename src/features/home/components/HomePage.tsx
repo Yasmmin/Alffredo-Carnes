@@ -1,6 +1,6 @@
 import { ArrowRight, Beef, Clock3, ShieldCheck, Snowflake, Truck, Users } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { Link } from "@/app/routes/Link";
-import { whatsapp } from "@/shared/utils/whatsapp";
 import { CONTACT_INFO } from "@/shared/constants/navigation";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import { Product } from "@/features/products/types/product";
@@ -16,6 +16,8 @@ interface HomePageProps {
 }
 
 export function HomePage({ onAdd }: HomePageProps) {
+  const reduceMotion = useReducedMotion();
+  const heroVideoUrl = import.meta.env.VITE_HERO_VIDEO_URL as string | undefined;
   const benefits = [
     [Clock3, "Mais de 60 anos", "de experiência"],
     [Beef, "Cortes", "selecionados"],
@@ -24,65 +26,45 @@ export function HomePage({ onAdd }: HomePageProps) {
     [Users, "Atendimento", "especializado"],
   ] as const;
 
-  const instagramItems = [
-    "Cortes selecionados",
-    "Churrasco",
-    "Produtos",
-    "Ofertas",
-    "Bastidores da loja",
-    "Sugestões de preparo",
-  ];
-
   return (
     <main>
       <section className="hero">
-        <img
-          src="/images/hero-alffredo.png"
-          alt="Cortes selecionados apresentados sobre bancada escura"
-        />
+        {heroVideoUrl ? (
+          <video autoPlay muted loop playsInline preload="metadata" poster="/images/hero-alffredo.png" aria-hidden="true">
+            <source src={heroVideoUrl} type="video/mp4" />
+          </video>
+        ) : (
+          <img
+            src="/images/hero-alffredo.png"
+            alt="Cortes selecionados apresentados sobre bancada escura"
+            fetchPriority="high"
+          />
+        )}
         <div className="hero-overlay" />
-        <div className="shell hero-content">
+        <motion.div
+          className="shell hero-content"
+          initial={reduceMotion ? false : { opacity: 0, y: 22 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 0.75, 0.25, 1] }}
+        >
           <p className="eyebrow eyebrow--light">Desde os anos 1960 • Porto Alegre</p>
-          <h1>Mais de 60 anos de tradição em cada corte.</h1>
+          <h1>Tradição no corte.<br />Qualidade na mesa.</h1>
           <p>
-            Carnes selecionadas, procedência e cuidado para a sua mesa ou
-            estabelecimento.
+            Escolha seus cortes com procedência e receba com todo o cuidado da
+            entrega refrigerada ALFFREDO.
           </p>
           <div className="hero-actions">
             <Link className="button button--wine" href="/produtos">
-              Comprar agora <ArrowRight size={18} />
+              Explorar cortes <ArrowRight size={18} />
             </Link>
-            <a
-              className="button button--outline-light"
-              href={whatsapp(
-                CONTACT_INFO.whatsappOrdersRaw,
-                "Olá! Gostaria de fazer um pedido na ALFFREDO."
-              )}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Pedir pelo WhatsApp
-            </a>
+            <Link className="button button--outline-light" href="/produtos?intent=whatsapp">
+              Montar pedido
+            </Link>
           </div>
           <span className="hero-note">
             <Truck size={17} /> Delivery com veículos frigorificados.
           </span>
-        </div>
-      </section>
-
-      <section className="section categories-section">
-        <div className="shell">
-          <SectionTitle
-            eyebrow="Escolha por categoria"
-            title="Encontre o corte ideal"
-            action={
-              <Link className="text-link" href="/produtos">
-                Ver todos <ArrowRight size={16} />
-              </Link>
-            }
-          />
-          <CategoryRail />
-        </div>
+        </motion.div>
       </section>
 
       <section className="section section--cream">
@@ -106,12 +88,8 @@ export function HomePage({ onAdd }: HomePageProps) {
         </div>
       </section>
 
-      <section className="section">
+      <section className="section moment-section">
         <div className="shell">
-          <SectionTitle
-            eyebrow="Para cada ocasião"
-            title="Escolha pelo momento"
-          />
           <MomentGrid />
         </div>
       </section>
@@ -139,8 +117,9 @@ export function HomePage({ onAdd }: HomePageProps) {
         <div className="shell story-grid">
           <div className="story-image">
             <img
-              src="/images/cortes-alffredo.png"
-              alt="Seleção de carnes da ALFFREDO"
+              src="/images/historia-alffredo.avif"
+              alt="Seleção de carnes da ALFFREDO em Porto Alegre"
+              loading="lazy"
             />
             <span>
               Porto Alegre
@@ -179,6 +158,7 @@ export function HomePage({ onAdd }: HomePageProps) {
         <img
           src="/images/distribuicao-alffredo.png"
           alt="Operação de distribuição refrigerada"
+          loading="lazy"
         />
         <div className="b2b-teaser__overlay" />
         <div className="shell">
@@ -197,43 +177,20 @@ export function HomePage({ onAdd }: HomePageProps) {
         </div>
       </section>
 
-      <section className="section instagram">
-        <div className="shell">
-          <SectionTitle
-            eyebrow="@alffredocarnes"
-            title="Acompanhe a ALFFREDO"
-            action={
-              <a
-                className="text-link"
-                href={CONTACT_INFO.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Seguir no Instagram <ArrowRight size={16} />
-              </a>
-            }
-          />
-          <div className="instagram-grid">
-            {instagramItems.map((label, index) => (
-              <a
-                href={CONTACT_INFO.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                key={label}
-              >
-                <img
-                  src={
-                    [
-                      "/images/hero-alffredo.png",
-                      "/images/cortes-alffredo.png",
-                      "/images/distribuicao-alffredo.png",
-                    ][index % 3]
-                  }
-                  alt={label}
-                />
-                <span>{label}</span>
-              </a>
-            ))}
+      <section className="section final-order-cta">
+        <div className="shell final-order-cta__inner">
+          <div>
+            <p className="eyebrow">Seu pedido, do seu jeito</p>
+            <h2>Da escolha do corte à confirmação, sem atalhos confusos.</h2>
+          </div>
+          <div>
+            <p>
+              Selecione os produtos primeiro. No carrinho, o pedido segue
+              organizado para a equipe ALFFREDO confirmar pelo WhatsApp.
+            </p>
+            <Link className="button button--gold" href="/produtos?intent=whatsapp">
+              Começar meu pedido <ArrowRight size={18} />
+            </Link>
           </div>
         </div>
       </section>

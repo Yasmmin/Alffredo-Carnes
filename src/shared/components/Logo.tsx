@@ -11,8 +11,16 @@ export function Logo({ compact = false }: LogoProps) {
       className={`brand-logo ${compact ? "brand-logo--compact" : ""}`}
       aria-label="ALFFREDO Carnes — início"
     >
-      <span>ALFFREDO</span>
-      <small>CARNES</small>
+      <img
+        className="brand-logo__official-mark"
+        src="/logo-oficial-alffredo.avif"
+        alt=""
+        aria-hidden="true"
+      />
+      <span className="brand-logo__wordmark" aria-hidden="true">
+        <span className="brand-logo__name">ALFFREDO</span>
+        <small>CARNES</small>
+      </span>
     </Link>
   );
 }

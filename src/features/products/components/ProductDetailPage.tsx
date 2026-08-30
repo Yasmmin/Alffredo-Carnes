@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { ChevronRight, ShoppingBag, Snowflake } from "lucide-react";
 import { Link } from "@/app/routes/Link";
+import { useRouter } from "@/app/routes/useRouter";
 import { money } from "@/shared/utils/formatters";
-import { whatsapp } from "@/shared/utils/whatsapp";
-import { CONTACT_INFO } from "@/shared/constants/navigation";
 import { SectionTitle } from "@/shared/components/SectionTitle";
 import {
   Accordion,
@@ -25,6 +24,7 @@ interface ProductDetailPageProps {
 }
 
 export function ProductDetailPage({ slug, onAdd }: ProductDetailPageProps) {
+  const router = useRouter();
   const product = products.find((item) => item.slug === slug) ?? products[0];
   const [weight, setWeight] = useState(product.weight);
   const [quantity, setQuantity] = useState(1);
@@ -101,17 +101,16 @@ export function ProductDetailPage({ slug, onAdd }: ProductDetailPageProps) {
               >
                 <ShoppingBag size={18} /> Adicionar ao carrinho
               </button>
-              <a
+              <button
                 className="button button--outline-dark"
-                href={whatsapp(
-                  CONTACT_INFO.whatsappOrdersRaw,
-                  `Olá! Gostaria de pedir ${quantity}x ${product.name}, aproximadamente ${weight.toLocaleString("pt-BR")} kg cada.`
-                )}
-                target="_blank"
-                rel="noreferrer"
+                type="button"
+                onClick={() => {
+                  onAdd(product, weight, quantity);
+                  router.push("/carrinho");
+                }}
               >
-                Pedir pelo WhatsApp
-              </a>
+                Adicionar e revisar pedido
+              </button>
             </div>
 
             <p className="refrigerated-note">

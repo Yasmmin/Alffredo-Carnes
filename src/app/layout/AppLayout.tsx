@@ -1,8 +1,7 @@
 import { ReactNode } from "react";
-import { Phone } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { Toaster } from "@/shared/components/ui/sonner";
-import { CONTACT_INFO } from "@/shared/constants/navigation";
-import { whatsapp } from "@/shared/utils/whatsapp";
+import { Link } from "@/app/routes/Link";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { MobileBottomNav } from "./MobileBottomNav";
@@ -19,18 +18,14 @@ export function AppLayout({ cartCount, children }: AppLayoutProps) {
       {children}
       <Footer />
       <MobileBottomNav cartCount={cartCount} />
-      <a
-        className="floating-whatsapp"
-        href={whatsapp(
-          CONTACT_INFO.whatsappOrdersRaw,
-          "Olá! Gostaria de atendimento da ALFFREDO."
-        )}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Falar com a ALFFREDO pelo WhatsApp"
+      <Link
+        className="floating-order"
+        href="/produtos?intent=whatsapp"
+        aria-label="Começar um pedido"
       >
-        <Phone size={23} />
-      </a>
+        <ShoppingBag size={21} />
+        <span>Começar pedido</span>
+      </Link>
       <Toaster position="top-center" richColors />
     </>
   );

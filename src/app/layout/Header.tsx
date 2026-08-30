@@ -83,16 +83,18 @@ function MobileMenu({ cartCount }: { cartCount: number }) {
 export function Header({ cartCount }: HeaderProps) {
   return (
     <>
-      <div className="benefit-bar">
-        <div className="shell">
-          <span>
-            <Snowflake size={14} /> Entrega refrigerada em Porto Alegre e região.
-          </span>
-          <Link href="/para-estabelecimentos">
-            Conheça nossa distribuição para estabelecimentos
-          </Link>
+      {/*
+        <div className="benefit-bar">
+          <div className="shell">
+            <span>
+              <Snowflake size={14} /> Entrega refrigerada em Porto Alegre e região.
+            </span>
+            <Link href="/para-estabelecimentos">
+              Conheça nossa distribuição para estabelecimentos
+            </Link>
+          </div>
         </div>
-      </div>
+      */}
       <header className="site-header">
         <div className="shell desktop-header">
           <Logo />
@@ -106,17 +108,10 @@ export function Header({ cartCount }: HeaderProps) {
               <MapPin size={18} />
               <span>Localização</span>
             </a>
-            <a
-              href={whatsapp(
-                CONTACT_INFO.whatsappOrdersRaw,
-                "Olá! Gostaria de atendimento da ALFFREDO."
-              )}
-              target="_blank"
-              rel="noreferrer"
-            >
+            <Link href="/contato">
               <Phone size={18} />
               <span>Atendimento</span>
-            </a>
+            </Link>
             <Link href="/carrinho" className="cart-link">
               <ShoppingBag size={20} />
               <span>Carrinho</span>
