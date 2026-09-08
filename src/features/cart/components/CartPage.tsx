@@ -1,20 +1,52 @@
-import { ArrowRight, ShoppingBag } from "lucide-react";
-import { ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ShoppingBag, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "@/app/routes/Link";
+import { useRouter } from "@/app/routes/useRouter";
 import { generateWhatsAppOrderUrl } from "@/features/checkout/utils/checkout-whatsapp";
+import { money } from "@/shared/utils/formatters";
 import { CartItem } from "../types/cart";
 import { getDetailedCart, calculateCartSubtotal } from "../utils/cart-helpers";
 import { CartItemRow } from "./CartItemRow";
 import { CartSummary } from "./CartSummary";
 
-interface CartPageProps {
+interface CartDrawerProps {
   cart: CartItem[];
   setCart: (cart: CartItem[]) => void;
+  onClose?: () => void;
 }
 
-export function CartPage({ cart, setCart }: CartPageProps) {
+export function CartPage({ cart, setCart, onClose }: CartDrawerProps) {
+  const router = useRouter();
+  const [step, setStep] = useState<1 | 2>(1);
+  const [customerName, setCustomerName] = useState("");
   const detailed = getDetailedCart(cart);
   const subtotal = calculateCartSubtotal(detailed);
+  const itemCount = detailed.reduce((sum, item) => sum + item.quantity, 0);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!detailed.length) {
+      setStep(1);
+      setCustomerName("");
+    }
+  }, [detailed.length]);
+
+  const closeCart = () => {
+    if (onClose) {
+      onClose();
+      return;
+    }
+
+    router.push("/produtos");
+  };
 
   const updateQuantity = (index: number, quantity: number) => {
     setCart(
@@ -28,59 +60,121 @@ export function CartPage({ cart, setCart }: CartPageProps) {
     setCart(cart.filter((_, itemIndex) => itemIndex !== index));
   };
 
-  const finishOrder = (fulfilment: string) => {
+  const continueToCheckout = () => {
+    if (itemCount > 0) setStep(2);
+  };
+
+  const finishOrder = (fulfilment: string, name: string, cep: string) => {
     if (!detailed.length) return;
-    const url = generateWhatsAppOrderUrl(detailed, subtotal, fulfilment);
+    const url = generateWhatsAppOrderUrl(detailed, subtotal, fulfilment, name, cep);
     window.open(url, "_blank", "noopener,noreferrer");
   };
 
   return (
-    <main className="page-main">
-      <div className="shell">
-        <nav className="breadcrumb" aria-label="Trilha de navegação">
-          <Link href="/">Início</Link>
-          <ChevronRight size={14} />
-          <span>Carrinho</span>
-        </nav>
-
-        <div className="cart-heading">
+    <div className="cart-overlay" onClick={closeCart}>
+      <aside
+        className="cart-drawer"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <header className="cart-drawer__header">
           <div>
-            <p className="eyebrow">Seu pedido</p>
-            <h1>Carrinho</h1>
+            <p className="cart-drawer__eyebrow">
+              {step === 1 ? "Seu pedido" : "Etapa 2 de 2"}
+            </p>
+            <div className="cart-drawer__title-row">
+              <h1 id="cart-drawer-title">
+                {step === 1 ? "Carrinho" : "Finalizar pedido"}
+              </h1>
+              {step === 1 && (
+                <span>
+                  {itemCount} {itemCount === 1 ? "item" : "itens"}
+                </span>
+              )}
+            </div>
           </div>
-          <Link className="text-link" href="/produtos">
-            Continuar comprando <ArrowRight size={16} />
-          </Link>
-        </div>
+          <button
+            className="cart-drawer__close"
+            type="button"
+            onClick={closeCart}
+            aria-label="Fechar carrinho"
+          >
+            <X size={22} />
+          </button>
+        </header>
 
         {!detailed.length ? (
-          <div className="empty-state empty-state--cart">
-            <ShoppingBag size={36} />
+          <div className="cart-drawer__empty">
+            <span className="cart-drawer__empty-icon">
+              <ShoppingBag size={25} />
+            </span>
+            <p className="cart-drawer__eyebrow">Seu pedido está esperando</p>
             <h2>Seu carrinho está vazio</h2>
-            <p>Explore nosso catálogo demonstrativo e escolha seus cortes.</p>
-            <Link className="button button--wine" href="/produtos">
-              Ver produtos
+            <p>Escolha seus cortes favoritos e monte seu próximo pedido.</p>
+            <Link className="button button--wine" href="/produtos" onClick={closeCart}>
+              Ver produtos <ArrowRight size={17} />
             </Link>
           </div>
-        ) : (
-          <div className="cart-layout">
-            <section className="cart-items" aria-label="Itens do carrinho">
-              {detailed.map((item, index) => (
-                <CartItemRow
-                  key={`${item.productId}-${item.weight}`}
-                  item={item}
-                  index={index}
-                  onUpdateQuantity={updateQuantity}
-                  onRemove={removeItem}
-                />
-              ))}
-            </section>
+        ) : step === 1 ? (
+          <>
+            <div className="cart-drawer__content">
+              <section className="cart-items" aria-label="Itens do carrinho">
+                {detailed.map((item, index) => (
+                  <CartItemRow
+                    key={`${item.productId}-${item.weight}`}
+                    item={item}
+                    index={index}
+                    onUpdateQuantity={updateQuantity}
+                    onRemove={removeItem}
+                  />
+                ))}
+              </section>
+            </div>
 
-            <CartSummary subtotal={subtotal} onFinish={finishOrder} />
+            <footer className="cart-drawer__footer">
+              <div className="cart-drawer__subtotal">
+                <span>Subtotal</span>
+                <strong>{money(subtotal)}</strong>
+              </div>
+              <p className="cart-drawer__note">
+                O valor final pode variar conforme o peso real dos cortes.
+              </p>
+              <button
+                className="button button--wine cart-drawer__continue"
+                type="button"
+                onClick={continueToCheckout}
+                disabled={itemCount < 1}
+              >
+                Continuar <ArrowRight size={18} />
+              </button>
+              <p className="cart-drawer__next-step">
+                Endereço e finalização serão adicionados na próxima etapa.
+              </p>
+            </footer>
+          </>
+        ) : (
+          <div className="cart-drawer__checkout">
+            <button
+              className="cart-step-back"
+              type="button"
+              onClick={() => setStep(1)}
+            >
+              <ArrowLeft size={16} /> Voltar ao carrinho
+            </button>
+
+
+            <CartSummary
+              subtotal={subtotal}
+              customerName={customerName}
+              onCustomerNameChange={setCustomerName}
+              onFinish={finishOrder}
+            />
           </div>
         )}
-      </div>
-    </main>
+      </aside>
+    </div>
   );
 }
 

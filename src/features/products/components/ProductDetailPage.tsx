@@ -52,7 +52,7 @@ export function ProductDetailPage({ slug, onAdd }: ProductDetailPageProps) {
                   className={index === 0 ? "active" : ""}
                   aria-label={`Ver foto: ${label}`}
                 >
-                  <img src="/images/cortes-alffredo.png" alt="" />
+                  <img src={product.image ?? "/images/cortes-alffredo.png"} alt="" />
                 </button>
               ))}
             </div>

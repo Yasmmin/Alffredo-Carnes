@@ -1,4 +1,5 @@
 import { useCart } from "@/features/cart/hooks/useCart";
+import { useScrollReveal } from "@/shared/hooks/useScrollReveal";
 import { RouterContext, useRouterState } from "./routes/useRouter";
 import { AppLayout } from "./layout/AppLayout";
 import { AppRouter } from "./routes/Router";
@@ -8,9 +9,11 @@ export function App() {
   const routerState = useRouterState();
   const { cart, setCart, addToCart, cartCount } = useCart();
 
+  useScrollReveal(routerState.pathname);
+
   return (
     <RouterContext.Provider value={routerState}>
-      <AppLayout cartCount={cartCount}>
+      <AppLayout cartCount={cartCount} cart={cart} setCart={setCart}>
         <AppRouter
           pathname={routerState.pathname}
           cart={cart}

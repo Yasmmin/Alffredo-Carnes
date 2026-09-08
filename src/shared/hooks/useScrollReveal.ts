@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 const SELECTORS = [
   ".section-title",
@@ -6,7 +6,6 @@ const SELECTORS = [
   ".product-card",
   ".moment-card",
   ".kit-card",
-  ".benefits .shell > div",
   ".story-image",
   ".story-grid > div:last-child",
   ".b2b-teaser .shell > div",
@@ -21,14 +20,24 @@ const SELECTORS = [
   ".served span",
   ".interest-grid > *",
   ".editorial-grid > *",
-  ".about-cards article",
-  ".about-cta > *",
+  ".about-history__copy",
+  ".about-history__image",
+  ".about-solutions article",
+  ".about-process__panel",
+  ".about-faq__grid > *",
+  ".about-news__content > *",
   ".simple-page-heading",
   ".contact-cards article",
+  ".contact-quick__grid > *",
+  ".service-heading",
+  ".service-option",
+  ".contact-location__heading",
+  ".contact-map__card",
+  ".contact-final-cta__content > *",
 ].join(",");
 
 export function useScrollReveal(triggerDep: unknown) {
-  useEffect(() => {
+  useLayoutEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>(SELECTORS));
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

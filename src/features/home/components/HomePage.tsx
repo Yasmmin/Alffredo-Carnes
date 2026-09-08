@@ -1,4 +1,5 @@
-import { ArrowRight, Beef, Clock3, ShieldCheck, Snowflake, Truck, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Pause, Play, Truck } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { Link } from "@/app/routes/Link";
 import { CONTACT_INFO } from "@/shared/constants/navigation";
@@ -15,23 +16,110 @@ interface HomePageProps {
   onAdd: (product: Product, weight?: number, quantity?: number) => void;
 }
 
+function DistributionBackgroundVideo({ reduceMotion }: { reduceMotion: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [isPaused, setIsPaused] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+
+    if (!video || reduceMotion || isPaused) {
+      video?.pause();
+      return;
+    }
+
+    const playVideo = () => {
+      void video.play().catch(() => undefined);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      playVideo();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          playVideo();
+        } else {
+          video.pause();
+        }
+      },
+      { rootMargin: "180px 0px", threshold: 0.08 },
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [isPaused, reduceMotion]);
+
+  return (
+    <>
+      <video
+        ref={videoRef}
+        muted
+        loop
+        playsInline
+        preload="none"
+        poster="/images/distribuicao-alffredo.png"
+        aria-hidden="true"
+        tabIndex={-1}
+      >
+        <source src="/videos/distribuicao-alffredo.mp4" type="video/mp4" />
+      </video>
+      {!reduceMotion && (
+        <button
+          className="b2b-teaser__video-control"
+          type="button"
+          aria-label={isPaused ? "Reproduzir vídeo de fundo" : "Pausar vídeo de fundo"}
+          aria-pressed={isPaused}
+          title={isPaused ? "Reproduzir vídeo" : "Pausar vídeo"}
+          onClick={() => setIsPaused((paused) => !paused)}
+        >
+          {isPaused ? <Play size={18} aria-hidden="true" /> : <Pause size={18} aria-hidden="true" />}
+        </button>
+      )}
+    </>
+  );
+}
+
 export function HomePage({ onAdd }: HomePageProps) {
   const reduceMotion = useReducedMotion();
-  const heroVideoUrl = import.meta.env.VITE_HERO_VIDEO_URL as string | undefined;
-  const benefits = [
-    [Clock3, "Mais de 60 anos", "de experiência"],
-    [Beef, "Cortes", "selecionados"],
-    [Snowflake, "Entrega", "refrigerada"],
-    [ShieldCheck, "Responsabilidade", "técnica"],
-    [Users, "Atendimento", "especializado"],
-  ] as const;
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+
+    if (!video || reduceMotion) {
+      video?.pause();
+      return;
+    }
+
+    const setPlaybackSpeed = () => {
+      video.playbackRate = 0.3;
+      void video.play().catch(() => undefined);
+    };
+
+    video.addEventListener("loadedmetadata", setPlaybackSpeed);
+    setPlaybackSpeed();
+
+    return () => video.removeEventListener("loadedmetadata", setPlaybackSpeed);
+  }, [reduceMotion]);
 
   return (
     <main>
       <section className="hero">
-        {heroVideoUrl ? (
-          <video autoPlay muted loop playsInline preload="metadata" poster="/images/hero-alffredo.png" aria-hidden="true">
-            <source src={heroVideoUrl} type="video/mp4" />
+        {!reduceMotion ? (
+          <video
+            ref={heroVideoRef}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            poster="/images/hero-alffredo.png"
+            aria-hidden="true"
+          >
+            <source src="/videos/hero-alffredo-sal.mp4" type="video/mp4" />
           </video>
         ) : (
           <img
@@ -88,30 +176,17 @@ export function HomePage({ onAdd }: HomePageProps) {
         </div>
       </section>
 
-      <section className="section moment-section">
+      <section className="section">
         <div className="shell">
+          <SectionTitle
+            eyebrow="Para cada ocasião"
+            title="Escolha pelo momento"
+          />
           <MomentGrid />
         </div>
       </section>
 
       <KitsSection />
-
-      <section className="benefits">
-        <div className="shell">
-          {benefits.map(([Icon, top, bottom]) => {
-            const I = Icon as typeof Clock3;
-            return (
-              <div key={String(top)}>
-                <I />
-                <p>
-                  <strong>{top}</strong>
-                  <span>{bottom}</span>
-                </p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
 
       <section className="section story">
         <div className="shell story-grid">
@@ -155,11 +230,7 @@ export function HomePage({ onAdd }: HomePageProps) {
       </section>
 
       <section className="b2b-teaser">
-        <img
-          src="/images/distribuicao-alffredo.png"
-          alt="Operação de distribuição refrigerada"
-          loading="lazy"
-        />
+        <DistributionBackgroundVideo reduceMotion={Boolean(reduceMotion)} />
         <div className="b2b-teaser__overlay" />
         <div className="shell">
           <div>
@@ -172,24 +243,6 @@ export function HomePage({ onAdd }: HomePageProps) {
             </p>
             <Link className="button button--gold" href="/para-estabelecimentos">
               Falar com a distribuição <ArrowRight size={17} />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="section final-order-cta">
-        <div className="shell final-order-cta__inner">
-          <div>
-            <p className="eyebrow">Seu pedido, do seu jeito</p>
-            <h2>Da escolha do corte à confirmação, sem atalhos confusos.</h2>
-          </div>
-          <div>
-            <p>
-              Selecione os produtos primeiro. No carrinho, o pedido segue
-              organizado para a equipe ALFFREDO confirmar pelo WhatsApp.
-            </p>
-            <Link className="button button--gold" href="/produtos?intent=whatsapp">
-              Começar meu pedido <ArrowRight size={18} />
             </Link>
           </div>
         </div>

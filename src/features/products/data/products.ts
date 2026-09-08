@@ -16,6 +16,7 @@ export const products: Product[] = [
     featured: true,
     badge: "Mais vendido",
     imagePosition: "12% 42%",
+    image: "/images/products/picanha-alffredo.png",
   },
   {
     id: "entrecot",
@@ -32,6 +33,7 @@ export const products: Product[] = [
     featured: true,
     badge: "Oferta",
     imagePosition: "34% 40%",
+    image: "/images/products/23-entrecot-selecionado.png",
   },
   {
     id: "vazio",
@@ -46,6 +48,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     imagePosition: "55% 42%",
+    image: "/images/products/vazio-alffredo.png",
   },
   {
     id: "costela",
@@ -62,6 +65,7 @@ export const products: Product[] = [
     featured: true,
     badge: "Oferta",
     imagePosition: "78% 42%",
+    image: "/images/products/20-costela-desossada.jpg",
   },
   {
     id: "moida",
@@ -76,6 +80,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     imagePosition: "12% 68%",
+    image: "/images/products/13-carne-moida-de-acem.png",
   },
   {
     id: "sobrecoxa",
@@ -92,6 +97,7 @@ export const products: Product[] = [
     featured: true,
     badge: "Oferta",
     imagePosition: "35% 68%",
+    image: "/images/products/sobrecoxa.png",
   },
   {
     id: "file",
@@ -106,6 +112,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     imagePosition: "56% 68%",
+    image: "/images/products/24-file-mignon-corte-inteiro.png",
   },
   {
     id: "linguica",
@@ -120,6 +127,7 @@ export const products: Product[] = [
     available: true,
     featured: true,
     imagePosition: "80% 68%",
+    image: "/images/products/38-linguica-parrilleira-schender.jpg",
   },
   {
     id: "bisteca",
@@ -133,6 +141,7 @@ export const products: Product[] = [
     weights: [0.6, 0.8, 1],
     available: true,
     imagePosition: "20% 55%",
+    image: "/images/products/34-carre-porco-chuleta.png",
   },
   {
     id: "peito",
@@ -146,6 +155,7 @@ export const products: Product[] = [
     weights: [0.5, 1],
     available: true,
     imagePosition: "68% 55%",
+    image: "/images/products/42-bife-file-de-frango.png",
   },
   {
     id: "farofa",

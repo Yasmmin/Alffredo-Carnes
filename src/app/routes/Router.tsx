@@ -1,12 +1,12 @@
 import { lazy, ReactNode, Suspense } from "react";
 import { Product } from "@/features/products/types/product";
 import { CartItem } from "@/features/cart/types/cart";
+import { CartPage } from "@/features/cart/components/CartPage";
 import { Link } from "./Link";
 
 const HomePage = lazy(() => import("@/features/home/components/HomePage").then((module) => ({ default: module.HomePage })));
 const CatalogPage = lazy(() => import("@/features/catalog/components/CatalogPage").then((module) => ({ default: module.CatalogPage })));
 const ProductDetailPage = lazy(() => import("@/features/products/components/ProductDetailPage").then((module) => ({ default: module.ProductDetailPage })));
-const CartPage = lazy(() => import("@/features/cart/components/CartPage").then((module) => ({ default: module.CartPage })));
 const EstablishmentsPage = lazy(() => import("@/features/establishments/components/EstablishmentsPage").then((module) => ({ default: module.EstablishmentsPage })));
 const AboutPage = lazy(() => import("@/features/institutional/components/AboutPage").then((module) => ({ default: module.AboutPage })));
 const ContactPage = lazy(() => import("@/features/institutional/components/ContactPage").then((module) => ({ default: module.ContactPage })));
@@ -38,7 +38,7 @@ export function AppRouter({ pathname, cart, setCart, onAddToCart }: AppRouterPro
     pageContent = <EstablishmentsPage />;
   } else if (pathname === "/sobre") {
     pageContent = <AboutPage />;
-  } else if (pathname === "/contato") {
+  } else if (pathname === "/atendimento" || pathname === "/contato") {
     pageContent = <ContactPage />;
   } else {
     pageContent = (

@@ -2,23 +2,51 @@ import { useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { toast } from "sonner";
 import { money } from "@/shared/utils/formatters";
-import { FulfilmentSelector } from "@/features/checkout/components/FulfilmentSelector";
+import {
+  FulfilmentSelector,
+  FulfilmentOption,
+} from "@/features/checkout/components/FulfilmentSelector";
 
 interface CartSummaryProps {
   subtotal: number;
-  onFinish: (fulfilment: string) => void;
+  customerName: string;
+  onCustomerNameChange: (name: string) => void;
+  onFinish: (fulfilment: FulfilmentOption, customerName: string, cep: string) => void;
 }
 
-export function CartSummary({ subtotal, onFinish }: CartSummaryProps) {
-  const [fulfilment, setFulfilment] = useState("entrega");
+export function CartSummary({
+  subtotal,
+  customerName,
+  onCustomerNameChange,
+  onFinish,
+}: CartSummaryProps) {
+  const [fulfilment, setFulfilment] = useState<FulfilmentOption>("retirada");
   const [cep, setCep] = useState("");
+  const canFinish =
+    Boolean(customerName.trim()) &&
+    (fulfilment !== "entrega" || cep.length === 8);
+
+  const finish = () => {
+    if (!canFinish) return;
+    onFinish(fulfilment, customerName.trim(), cep);
+  };
 
   return (
     <aside className="order-summary">
       <h2>Resumo do pedido</h2>
 
-      <FulfilmentSelector value={fulfilment} onChange={setFulfilment} />
+      <label className="customer-name-field">
+        <span>Seu nome</span>
+        <input
+          value={customerName}
+          onChange={(event) => onCustomerNameChange(event.target.value)}
+          placeholder="Como podemos chamar você?"
+          autoComplete="name"
+          required
+        />
+      </label>
 
+      <FulfilmentSelector value={fulfilment} onChange={setFulfilment} />
       {fulfilment === "entrega" && (
         <label className="cep-field">
           <span>CEP para simulação</span>
@@ -43,29 +71,14 @@ export function CartSummary({ subtotal, onFinish }: CartSummaryProps) {
         </label>
       )}
 
-      <label className="coupon">
-        <span>Cupom</span>
-        <div>
-          <input placeholder="Digite o código" />
-          <button
-            type="button"
-            onClick={() =>
-              toast.info("Cupons serão ativados na integração futura.")
-            }
-          >
-            Aplicar
-          </button>
-        </div>
-      </label>
-
       <dl>
         <div>
           <dt>Subtotal estimado</dt>
           <dd>{money(subtotal)}</dd>
         </div>
         <div>
-          <dt>Entrega</dt>
-          <dd>A calcular</dd>
+          <dt>{fulfilment === "entrega" ? "Entrega" : "Retirada na loja"}</dt>
+          <dd>{fulfilment === "entrega" ? "A calcular" : "Sem custo"}</dd>
         </div>
         <div className="total">
           <dt>Total estimado</dt>
@@ -78,7 +91,8 @@ export function CartSummary({ subtotal, onFinish }: CartSummaryProps) {
       <button
         className="button button--wine checkout-button"
         type="button"
-        onClick={() => onFinish(fulfilment)}
+        onClick={finish}
+        disabled={!canFinish}
       >
         Finalizar pelo WhatsApp <ArrowRight size={18} />
       </button>

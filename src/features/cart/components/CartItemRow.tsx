@@ -19,7 +19,9 @@ export function CartItemRow({
 }: CartItemRowProps) {
   return (
     <article className="cart-item">
-      <img src="/images/cortes-alffredo.png" alt={item.product.name} />
+      <div className="cart-item__image">
+        <img src={item.product.image ?? "/images/cortes-alffredo.png"} alt={item.product.name} />
+      </div>
       <div className="cart-item__info">
         <p>{categoryNames[item.product.category] ?? item.product.category}</p>
         <h2>{item.product.name}</h2>
@@ -27,10 +29,6 @@ export function CartItemRow({
         <strong>{money(item.product.priceKg * item.weight * item.quantity)}</strong>
       </div>
       <div className="cart-item__actions">
-        <Quantity
-          value={item.quantity}
-          onChange={(qty) => onUpdateQuantity(index, qty)}
-        />
         <button
           className="remove-button"
           onClick={() => onRemove(index)}
@@ -38,6 +36,10 @@ export function CartItemRow({
         >
           <Trash2 size={17} /> Remover
         </button>
+        <Quantity
+          value={item.quantity}
+          onChange={(qty) => onUpdateQuantity(index, qty)}
+        />
       </div>
     </article>
   );

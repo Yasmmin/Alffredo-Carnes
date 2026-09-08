@@ -24,9 +24,10 @@ import {
 
 interface HeaderProps {
   cartCount: number;
+  onCartOpen: () => void;
 }
 
-function MobileMenu({ cartCount }: { cartCount: number }) {
+function MobileMenu({ cartCount, onCartOpen }: { cartCount: number; onCartOpen: () => void }) {
   return (
     <Drawer direction="left">
       <DrawerTrigger asChild>
@@ -71,16 +72,18 @@ function MobileMenu({ cartCount }: { cartCount: number }) {
           >
             Falar com a distribuição
           </a>
-          <Link className="menu-cart-link" href="/carrinho">
-            <ShoppingBag size={18} /> Carrinho <strong>{cartCount}</strong>
-          </Link>
+          <DrawerClose asChild>
+            <button className="menu-cart-link" type="button" onClick={onCartOpen}>
+              <ShoppingBag size={18} /> Carrinho <strong>{cartCount}</strong>
+            </button>
+          </DrawerClose>
         </DrawerFooter>
       </DrawerContent>
     </Drawer>
   );
 }
 
-export function Header({ cartCount }: HeaderProps) {
+export function Header({ cartCount, onCartOpen }: HeaderProps) {
   return (
     <>
       {/*
@@ -108,29 +111,30 @@ export function Header({ cartCount }: HeaderProps) {
               <MapPin size={18} />
               <span>Localização</span>
             </a>
-            <Link href="/contato">
+            <Link href="/atendimento">
               <Phone size={18} />
               <span>Atendimento</span>
             </Link>
-            <Link href="/carrinho" className="cart-link">
+            <button type="button" onClick={onCartOpen} className="cart-link header-cart-button">
               <ShoppingBag size={20} />
               <span>Carrinho</span>
               <strong>{cartCount}</strong>
-            </Link>
+            </button>
           </div>
         </div>
         <div className="shell mobile-header">
           <div className="mobile-header-row">
-            <MobileMenu cartCount={cartCount} />
+            <MobileMenu cartCount={cartCount} onCartOpen={onCartOpen} />
             <Logo compact />
-            <Link
+            <button
               className="icon-button cart-icon"
-              href="/carrinho"
+              type="button"
+              onClick={onCartOpen}
               aria-label={`Carrinho com ${cartCount} itens`}
             >
               <ShoppingBag size={21} />
               <strong>{cartCount}</strong>
-            </Link>
+            </button>
           </div>
           <SearchForm compact />
         </div>

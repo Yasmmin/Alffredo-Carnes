@@ -21,5 +21,6 @@ export interface Product {
   featured?: boolean;
   badge?: string;
   imagePosition: string;
+  image?: string;
 }
 

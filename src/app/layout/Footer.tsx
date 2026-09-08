@@ -35,7 +35,7 @@ export function Footer() {
           <h2>Institucional</h2>
           <Link href="/sobre">Sobre a ALFFREDO</Link>
           <Link href="/para-estabelecimentos">Para estabelecimentos</Link>
-          <Link href="/contato">Contato</Link>
+          <Link href="/atendimento">Atendimento</Link>
           <a href="#">Política de privacidade</a>
           <a href="#">Termos de uso</a>
         </div>

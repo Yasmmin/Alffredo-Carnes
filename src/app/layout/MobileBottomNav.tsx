@@ -16,18 +16,20 @@ export function MobileBottomNav({ cartCount }: MobileBottomNavProps) {
         <Beef />
         <span>Categorias</span>
       </Link>
-      <Link href="/ofertas">
-        <Percent />
-        <span>Ofertas</span>
+      <Link href="/carrinho" className="bottom-cart">
+        <span className="bottom-cart__icon">
+          <ShoppingBag />
+          {cartCount > 0 && <strong>{cartCount}</strong>}
+        </span>
+        <span className="bottom-cart__label">Carrinho</span>
       </Link>
       <Link href="/produtos?intent=whatsapp">
         <PackageCheck />
         <span>Pedir</span>
       </Link>
-      <Link href="/carrinho" className="bottom-cart">
-        <ShoppingBag />
-        <span>Carrinho</span>
-        {cartCount > 0 && <strong>{cartCount}</strong>}
+      <Link href="/ofertas">
+        <Percent />
+        <span>Ofertas</span>
       </Link>
     </nav>
   );

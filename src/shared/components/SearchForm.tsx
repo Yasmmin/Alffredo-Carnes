@@ -1,5 +1,5 @@
 import { FormEvent, useState } from "react";
-import { Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { useRouter } from "@/app/routes/useRouter";
 
 interface SearchFormProps {
@@ -36,7 +36,8 @@ export function SearchForm({ compact = false }: SearchFormProps) {
         placeholder="Busque por corte, kit ou categoria"
       />
       <button type="submit" aria-label="Buscar">
-        Buscar
+        <span>Buscar</span>
+        <ArrowRight className="search-form__submit-icon" size={18} aria-hidden="true" />
       </button>
     </form>
   );

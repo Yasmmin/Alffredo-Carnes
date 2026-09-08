@@ -1,8 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import { whatsapp } from "@/shared/utils/whatsapp";
 import { CONTACT_INFO } from "@/shared/constants/navigation";
-import { SectionTitle } from "@/shared/components/SectionTitle";
-import { businessBenefits, servedSegments } from "../data/establishments-data";
 import { InterestForm } from "./InterestForm";
 
 export function EstablishmentsPage() {
@@ -32,30 +30,6 @@ export function EstablishmentsPage() {
           >
             Falar com a distribuição
           </a>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="shell">
-          <SectionTitle
-            eyebrow="Estrutura e experiência"
-            title="Parceiros de quem serve qualidade"
-          />
-          <div className="business-benefits">
-            {businessBenefits.map(({ icon: Icon, title, text }) => (
-              <article key={title}>
-                <Icon />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
-          <div className="served">
-            <p className="eyebrow">Quem atendemos</p>
-            {servedSegments.map((name) => (
-              <span key={name}>{name}</span>
-            ))}
-          </div>
         </div>
       </section>
 
